@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O'qituvchi Jurnali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-soft:#4C5A73;
+    --paper:#EFEAE0;
+    --paper-line:#DCD4C2;
+    --paper-line-strong:#C9BFA9;
+    --card:#FBF9F3;
+    --spine:#233A2E;
+    --spine-soft:#325041;
+    --spine-softer:#3E6152;
+    --white:#FFFDF8;
+    --accent-gold:#C79A3E;
+    --accent-green:#4C7A5E;
+    --accent-amber:#D2872F;
+    --accent-red:#BD4438;
+    --accent-blue:#3E6E9E;
+    --shadow:rgba(27,42,74,0.16);
+    --shadow-soft:rgba(27,42,74,0.08);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, #3a5647 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, #1c3226 0%, transparent 60%),
+      var(--spine);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  .app{
+    display:flex;
+    min-height:100vh;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:250px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,var(--spine-soft),var(--spine) 70%);
+    color:var(--white);
+    padding:28px 0 20px;
+    position:relative;
+    box-shadow: inset -1px 0 0 rgba(255,255,255,0.06), 6px 0 24px rgba(0,0,0,0.25);
+  }
+  .sidebar::after{
+    content:"";
+    position:absolute; top:0; right:0; bottom:0; width:10px;
+    background:repeating-linear-gradient(180deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 9px);
+    opacity:0.5;
+  }
+  .brand{
+    padding:0 24px 26px;
+    border-bottom:1px solid rgba(255,255,255,0.12);
+    margin-bottom:18px;
+    opacity:0;
+    animation:fadeSlide 0.6s ease forwards;
+  }
+  .brand .mark{
+    width:38px;height:38px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent-gold),#a97c2a);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:19px; color:var(--spine);
+    box-shadow:0 3px 8px rgba(0,0,0,0.3);
+    margin-bottom:12px;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;
+    font-size:19px; font-weight:600; margin:0 0 3px;
+    letter-spacing:0.2px;
+  }
+  .brand p{
+    margin:0; font-size:12px; color:rgba(255,253,248,0.55); letter-spacing:0.3px;
+  }
+
+  nav.tabs{ padding:6px 14px; display:flex; flex-direction:column; gap:3px;}
+  nav.tabs button{
+    all:unset;
+    display:flex; align-items:center; gap:12px;
+    padding:11px 14px;
+    border-radius:10px 4px 4px 10px;
+    color:rgba(255,253,248,0.72);
+    font-size:14px; font-weight:500;
+    cursor:pointer;
+    position:relative;
+    opacity:0; transform:translateX(-14px);
+    animation:tabSlideIn 0.5s ease forwards;
+  }
+  nav.tabs button:nth-child(1){animation-delay:0.08s;}
+  nav.tabs button:nth-child(2){animation-delay:0.15s;}
+  nav.tabs button:nth-child(3){animation-delay:0.22s;}
+  nav.tabs button:nth-child(4){animation-delay:0.29s;}
+  nav.tabs button:nth-child(5){animation-delay:0.36s;}
+  nav.tabs button svg{width:18px;height:18px; flex-shrink:0;}
+  nav.tabs button:hover{ background:rgba(255,253,248,0.07); color:var(--white);}
+  nav.tabs button.active{
+    background:var(--paper);
+    color:var(--spine);
+    font-weight:600;
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+  }
+  nav.tabs button.active::before{
+    content:"";
+    position:absolute; left:-14px; top:50%; transform:translateY(-50%);
+    width:5px; height:22px; border-radius:3px;
+    background:var(--accent-gold);
+  }
+
+  .sidebar-foot{
+    margin-top:auto; padding:18px 24px 0;
+    position:absolute; bottom:20px; left:0; right:0;
+  }
+  .class-picker{
+    padding:0 24px; margin-top:22px;
+  }
+  .class-picker .label{
+    font-size:11px; text-transform:uppercase; letter-spacing:1.2px;
+    color:rgba(255,253,248,0.45); margin-bottom:9px;
+  }
+  .class-pills{display:flex; gap:6px; flex-wrap:wrap;}
+  .class-pills button{
+    all:unset; cursor:pointer;
+    padding:6px 12px; border-radius:20px;
+    font-size:13px; font-weight:600; font-family:'IBM Plex Mono',monospace;
+    background:rgba(255,253,248,0.08); color:rgba(255,253,248,0.75);
+    transition:background 0.2s, color 0.2s, transform 0.15s;
+  }
+  .class-pills button:hover{transform:translateY(-1px);}
+  .class-pills button.active{ background:var(--accent-gold); color:var(--spine);}
+
+  /* ---------- MAIN ---------- */
+  main.content{
+    flex:1;
+    background:var(--paper);
+    position:relative;
+    min-width:0;
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 40px;
+    background-position: 0 128px;
+  }
+  main.content::before{
+    content:"";
+    position:absolute; top:0; bottom:0; left:64px; width:1px;
+    background:linear-gradient(var(--accent-red), var(--accent-red));
+    opacity:0.18;
+  }
+
+  .topbar{
+    padding:34px 44px 20px;
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:20px; flex-wrap:wrap;
+    position:relative;
+    background:linear-gradient(180deg, var(--paper) 60%, transparent);
+  }
+  .topbar h2{
+    font-family:'Fraunces',serif; font-size:30px; font-weight:600; margin:0 0 6px;
+    position:relative; display:inline-block;
+  }
+  .topbar h2::after{
+    content:"";
+    display:block; height:3px; width:0; margin-top:8px;
+    background:linear-gradient(90deg,var(--accent-gold),var(--accent-green));
+    border-radius:3px;
+    animation:lineDraw 0.7s 0.15s ease forwards;
+  }
+  .topbar .sub{ font-size:13.5px; color:var(--ink-soft);}
+  .topbar-right{display:flex; align-items:center; gap:14px;}
+  .today-pill{
+    font-family:'IBM Plex Mono',monospace; font-size:12.5px;
+    background:var(--card); border:1px solid var(--paper-line-strong);
+    padding:7px 13px; border-radius:20px; color:var(--ink-soft);
+  }
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent-blue),#294f70);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:600; font-size:15px;
+    box-shadow:0 3px 8px var(--shadow);
+  }
+
+  .page{ display:none; padding:8px 44px 60px;}
+  .page.active{ display:block; animation:pageIn 0.5s ease; }
+
+  /* ---------- DASHBOARD ---------- */
+  .stat-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+    margin-bottom:28px;
+  }
+  .stat-card{
+    background:var(--card); border:1px solid var(--paper-line-strong);
+    border-radius:var(--radius); padding:18px 20px;
+    box-shadow:0 2px 10px var(--shadow-soft);
+    position:relative; overflow:hidden;
+  }
+  .stat-card .icn{
+    width:34px;height:34px;border-radius:9px; margin-bottom:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .stat-card .icn svg{width:18px;height:18px;}
+  .stat-card .val{
+    font-family:'Fraunces',serif; font-size:30px; font-weight:600; line-height:1;
+  }
+  .stat-card .lbl{ font-size:12.5px; color:var(--ink-soft); margin-top:6px;}
+
+  .grid-2{ display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start;}
+  .panel{
+    background:var(--card); border:1px solid var(--paper-line-strong);
+    border-radius:var(--radius); padding:22px 24px;
+    box-shadow:0 2px 10px var(--shadow-soft);
+  }
+  .panel h3{
+    font-family:'Fraunces',serif; font-size:17px; margin:0 0 16px; font-weight:600;
+  }
+  .bar-row{ margin-bottom:14px; }
+  .bar-row .bar-top{ display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; color:var(--ink-soft);}
+  .bar-track{ height:9px; border-radius:6px; background:var(--paper-line); overflow:hidden;}
+  .bar-fill{ height:100%; border-radius:6px; width:0; transition:width 1s cubic-bezier(.2,.8,.2,1);}
+
+  .lesson-list{ list-style:none; margin:0; padding:0;}
+  .lesson-list li{
+    display:flex; align-items:center; gap:12px;
+    padding:10px 0; border-bottom:1px dashed var(--paper-line-strong);
+    font-size:13.5px;
+  }
+  .lesson-list li:last-child{border-bottom:none;}
+  .lesson-time{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent-blue);
+    background:rgba(62,110,158,0.1); padding:3px 8px; border-radius:6px; flex-shrink:0;
+  }
+
+  /* ---------- TABLES (Students / Journal / Attendance) ---------- */
+  .table-wrap{
+    background:var(--card); border:1px solid var(--paper-line-strong);
+    border-radius:var(--radius); overflow:hidden; box-shadow:0 2px 10px var(--shadow-soft);
+  }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-weight:600;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.8px;
+    color:var(--ink-soft); background:rgba(76,122,94,0.08);
+    padding:13px 16px; border-bottom:1px solid var(--paper-line-strong);
+  }
+  tbody td{ padding:12px 16px; border-bottom:1px solid var(--paper-line);}
+  tbody tr:last-child td{ border-bottom:none;}
+  tbody tr:hover{ background:rgba(199,154,62,0.06);}
+  .stu-name{ display:flex; align-items:center; gap:10px; font-weight:500;}
+  .stu-initial{
+    width:28px;height:28px;border-radius:50%; flex-shrink:0;
+    background:var(--paper-line); color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-size:12px; font-weight:600;
+  }
+  .avg-badge{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12.5px;
+    padding:3px 10px; border-radius:20px; display:inline-block;
+  }
+
+  /* Journal */
+  .j-cell{ min-width:120px; }
+  .stamps{ display:flex; gap:5px; flex-wrap:wrap; margin-bottom:5px; min-height:24px;}
+  .stamp{
+    width:24px;height:24px;border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:12px;
+    color:#fff; transform:rotate(-6deg);
+    box-shadow:0 2px 4px rgba(0,0,0,0.2);
+  }
+  .stamp.g5{background:var(--accent-gold);}
+  .stamp.g4{background:var(--accent-green);}
+  .stamp.g3{background:var(--accent-amber);}
+  .stamp.g2{background:var(--accent-red);}
+  .stamp.stamp-in{ animation:stampPress 0.45s cubic-bezier(.3,1.6,.5,1);}
+
+  .add-btn{
+    all:unset; cursor:pointer;
+    width:22px;height:22px;border-radius:6px;
+    border:1px dashed var(--paper-line-strong);
+    color:var(--ink-soft); font-size:14px; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.2s, border-color 0.2s, transform 0.15s;
+  }
+  .add-btn:hover{ background:rgba(76,122,94,0.12); border-color:var(--accent-green); transform:scale(1.08);}
+  .picker{ display:flex; gap:4px; margin-top:6px;}
+  .picker.hidden{ display:none;}
+  .picker button{
+    all:unset; cursor:pointer; width:22px;height:22px; border-radius:6px;
+    text-align:center; font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:11.5px;
+    color:#fff; transition:transform 0.12s;
+  }
+  .picker button:hover{ transform:translateY(-2px);}
+  .picker button[data-score="5"]{background:var(--accent-gold);}
+  .picker button[data-score="4"]{background:var(--accent-green);}
+  .picker button[data-score="3"]{background:var(--accent-amber);}
+  .picker button[data-score="2"]{background:var(--accent-red);}
+
+  /* Attendance */
+  .att-cell{
+    all:unset; cursor:pointer; width:32px;height:32px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; margin:0 auto;
+    background:var(--paper-line); color:var(--ink-soft);
+    transition:transform 0.15s;
+  }
+  .att-cell.bor{ background:rgba(76,122,94,0.18); color:var(--accent-green);}
+  .att-cell.kech{ background:rgba(210,135,47,0.18); color:var(--accent-amber);}
+  .att-cell.yoq{ background:rgba(189,68,56,0.18); color:var(--accent-red);}
+  .att-cell.pulse{ animation:pulseCell 0.35s ease;}
+  .att-legend{ display:flex; gap:18px; font-size:12.5px; color:var(--ink-soft); margin:14px 0 2px;}
+  .att-legend span{ display:inline-flex; align-items:center; gap:6px;}
+  .att-legend i{ width:12px;height:12px; border-radius:4px; display:inline-block;}
+
+  /* Reports */
+  .chart-row{ display:flex; align-items:flex-end; gap:22px; height:220px; padding:14px 6px 0;}
+  .chart-col{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+  .chart-bar{
+    width:56px; border-radius:8px 8px 3px 3px; height:0;
+    background:linear-gradient(180deg,var(--accent-gold),#a97c2a);
+    transition:height 1s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 3px 8px var(--shadow-soft);
+    position:relative;
+  }
+  .chart-bar .chart-val{
+    position:absolute; top:-24px; left:0; right:0; text-align:center;
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;
+  }
+  .chart-lbl{ margin-top:10px; font-size:12.5px; color:var(--ink-soft); font-weight:600;}
+  .top-list{ list-style:none; margin:0; padding:0;}
+  .top-list li{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 0; border-bottom:1px dashed var(--paper-line-strong);
+  }
+  .top-list li:last-child{border-bottom:none;}
+  .rank{
+    width:26px;height:26px;border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:12.5px;
+    background:var(--paper-line); color:var(--ink);
+  }
+  .rank.r1{background:var(--accent-gold); color:#fff;}
+  .rank.r2{background:#b9c2ba; color:#233A2E;}
+  .rank.r3{background:#cf9a6b; color:#fff;}
+  .top-list .name{ flex:1; font-size:13.5px; font-weight:500;}
+  .top-list .score{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; color:var(--accent-green);}
+
+  /* ---------- Animations ---------- */
+  @keyframes fadeSlide{ from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes tabSlideIn{ to{opacity:1; transform:translateX(0);} }
+  @keyframes lineDraw{ to{width:96px;} }
+  @keyframes pageIn{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes stampPress{
+    0%{ transform:scale(2.4) rotate(-20deg); opacity:0;}
+    55%{ transform:scale(0.85) rotate(5deg); opacity:1;}
+    100%{ transform:scale(1) rotate(-6deg); opacity:1;}
+  }
+  @keyframes pulseCell{
+    0%{ transform:scale(1);}
+    50%{ transform:scale(1.18);}
+    100%{ transform:scale(1);}
+  }
+  @keyframes countPulse{
+    0%{ opacity:0.4;} 100%{ opacity:1;}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+  }
+  @media (max-width:720px){
+    .app{flex-direction:column;}
+    .sidebar{width:100%; padding:16px 0;}
+    .sidebar::after{display:none;}
+    .brand{display:flex; align-items:center; gap:12px; padding:0 18px 16px; border-bottom:none;}
+    .brand .mark{margin-bottom:0;}
+    nav.tabs{flex-direction:row; overflow-x:auto; padding:6px 12px;}
+    nav.tabs button{flex-direction:column; gap:4px; font-size:10.5px; padding:8px 12px; border-radius:10px;}
+    nav.tabs button.active::before{display:none;}
+    .class-picker{padding:0 18px; margin-top:14px;}
+    .sidebar-foot{display:none;}
+    .topbar{padding:22px 18px 14px;}
+    .page{padding:8px 18px 40px;}
+    .stat-grid{grid-template-columns:1fr 1fr;}
+    main.content::before{display:none;}
+  }
+
+  /* focus visibility */
+  button:focus-visible{ outline:2px solid var(--accent-blue); outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">O</div>
+      <h1>O'qituvchi Jurnali</h1>
+      <p>Elektron sinf daftari</p>
+    </div>
+
+    <nav class="tabs">
+      <button data-page="dashboard" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>Bosh sahifa</span>
+      </button>
+      <button data-page="students">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 12.2c2.6.4 4.5 2.6 4.5 5.3"/></svg>
+        <span>O'quvchilar</span>
+      </button>
+      <button data-page="journal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2-3-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h7M8 13h5"/></svg>
+        <span>Baholar</span>
+      </button>
+      <button data-page="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/><path d="m8.5 14 2 2 4-4"/></svg>
+        <span>Davomat</span>
+      </button>
+      <button data-page="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>
+        <span>Hisobotlar</span>
+      </button>
+    </nav>
+
+    <div class="class-picker">
+      <div class="label">Sinf</div>
+      <div class="class-pills" id="classPills"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div style="display:flex;align-items:center;gap:10px;opacity:0.85;">
+        <div class="avatar" style="width:32px;height:32px;font-size:12px;">DY</div>
+        <div style="font-size:12px;color:rgba(255,253,248,0.7);">
+          Dilorom Yusupova<br><span style="color:rgba(255,253,248,0.45);">Fan o'qituvchisi</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="topbar">
+      <div>
+        <h2 id="pageTitle">Bosh sahifa</h2>
+        <div class="sub" id="pageSub">Sinf ko'rsatkichlariga umumiy nazar</div>
+      </div>
+      <div class="topbar-right">
+        <div class="today-pill" id="todayPill"></div>
+        <div class="avatar">DY</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="dashboard">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="icn" style="background:rgba(62,110,158,0.14);color:var(--accent-blue);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 12.2c2.6.4 4.5 2.6 4.5 5.3"/></svg>
+          </div>
+          <div class="val" data-count id="statStudents">0</div>
+          <div class="lbl">O'quvchilar soni</div>
+        </div>
+        <div class="stat-card">
+          <div class="icn" style="background:rgba(199,154,62,0.16);color:var(--accent-gold);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.6 6.2L21 9l-5 4.4L17.4 20 12 16.6 6.6 20 8 13.4 3 9l6.4-.8z"/></svg>
+          </div>
+          <div class="val" data-count data-decimal id="statAvg">0</div>
+          <div class="lbl">O'rtacha baho</div>
+        </div>
+        <div class="stat-card">
+          <div class="icn" style="background:rgba(76,122,94,0.16);color:var(--accent-green);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18"/><path d="m8.5 14 2 2 4-4"/></svg>
+          </div>
+          <div class="val" data-count data-suffix="%" id="statAttendance">0</div>
+          <div class="lbl">Davomat darajasi</div>
+        </div>
+        <div class="stat-card">
+          <div class="icn" style="background:rgba(189,68,56,0.14);color:var(--accent-red);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+          </div>
+          <div class="val" data-count id="statLessons">0</div>
+          <div class="lbl">Bugungi darslar</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Fanlar bo'yicha o'rtacha ko'rsatkich</h3>
+          <div id="subjectBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Bugungi dars jadvali</h3>
+          <ul class="lesson-list" id="lessonList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDENTS -->
+    <section class="page" id="students">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>O'quvchi</th><th>Fanlar bo'yicha o'rtacha</th><th>Davomat</th><th>Holat</th></tr></thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="page" id="journal">
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table>
+          <thead><tr id="journalHeadRow"><th>O'quvchi</th></tr></thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="page" id="attendance">
+      <div class="att-legend">
+        <span><i style="background:rgba(76,122,94,0.5);"></i>Bor</span>
+        <span><i style="background:rgba(210,135,47,0.5);"></i>Kechikdi</span>
+        <span><i style="background:rgba(189,68,56,0.5);"></i>Yo'q</span>
+      </div>
+      <div class="table-wrap" style="overflow-x:auto;">
+        <table>
+          <thead><tr id="attHeadRow"><th>O'quvchi</th></tr></thead>
+          <tbody id="attBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="reports">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Sinflar bo'yicha o'rtacha baho</h3>
+          <div class="chart-row" id="classChart"></div>
+        </div>
+        <div class="panel">
+          <h3>Eng faol o'quvchilar</h3>
+          <ul class="top-list" id="topList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CLASSES = ['5-A','6-B','7-A'];
+  const SUBJECTS = ['Matematika','Ona tili','Tabiiy fanlar','Tarix'];
+  const NAMES = {
+    '5-A': ['Sardor Aliyev','Dilnoza Karimova','Jasur Yusupov','Madina Xolova','Aziz Rahimov','Nilufar Tosheva'],
+    '6-B': ['Bekzod Nazarov','Sevinch Ergasheva','Otabek Qodirov','Zarina Yoldosheva','Farrux Isaqov','Gulnoza Saidova'],
+    '7-A': ['Shavkat Umarov','Nigora Abdullayeva','Islom Mirzayev','Malika Yusupova','Doniyor Ismoilov','Feruza Norova']
+  };
+  const WEEKDAYS = ['Yak','Dush','Sesh','Chor','Pay','Jum','Shan'];
+  const LESSONS_TODAY = [
+    {time:'08:30', title:'Matematika — 5-A'},
+    {time:'09:20', title:'Ona tili — 6-B'},
+    {time:'10:10', title:'Tabiiy fanlar — 7-A'},
+    {time:'11:40', title:'Tarix — 5-A'}
+  ];
+
+  // ---- seeded random for stable-ish demo data ----
+  let seed = 42;
+  function rnd(){ seed = (seed*9301+49297) % 233280; return seed/233280; }
+  function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
+
+  function genScores(){
+    const n = 3 + Math.floor(rnd()*3); // 3-5 grades
+    const pool = [5,5,4,4,4,3,3,2];
+    const out = [];
+    for(let i=0;i<n;i++) out.push(pick(pool));
+    return out;
+  }
+
+  function last8SchoolDays(){
+    const days = [];
+    let d = new Date();
+    while(days.length < 8){
+      if(d.getDay() !== 0){ // skip Sunday
+        days.unshift(new Date(d));
+      }
+      d.setDate(d.getDate()-1);
+    }
+    return days;
+  }
+  const SCHOOL_DAYS = last8SchoolDays();
+
+  // ---- build data ----
+  const DATA = {};
+  CLASSES.forEach(cls=>{
+    DATA[cls] = { students:{} };
+    NAMES[cls].forEach(name=>{
+      const grades = {};
+      SUBJECTS.forEach(sub=> grades[sub] = genScores());
+      const attendance = SCHOOL_DAYS.map(()=> pick(['bor','bor','bor','bor','kech','yoq']));
+      DATA[cls].students[name] = { grades, attendance };
+    });
+  });
+
+  const state = { cls:'5-A', page:'dashboard' };
+
+  function initials(name){
+    return name.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+  }
+  function avg(arr){
+    if(!arr || !arr.length) return 0;
+    return arr.reduce((a,b)=>a+b,0)/arr.length;
+  }
+  function gradeColorClass(score){
+    if(score>=4.5) return 'g5';
+    if(score>=3.5) return 'g4';
+    if(score>=2.5) return 'g3';
+    return 'g2';
+  }
+  function badgeStyle(score){
+    let bg, fg;
+    if(score>=4.5){bg='rgba(199,154,62,0.16)';fg='var(--accent-gold)';}
+    else if(score>=3.5){bg='rgba(76,122,94,0.16)';fg='var(--accent-green)';}
+    else if(score>=2.5){bg='rgba(210,135,47,0.16)';fg='var(--accent-amber)';}
+    else {bg='rgba(189,68,56,0.16)';fg='var(--accent-red)';}
+    return `background:${bg};color:${fg};`;
+  }
+
+  // ---- nav ----
+  const tabButtons = document.querySelectorAll('nav.tabs button');
+  tabButtons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.page = btn.dataset.page;
+      tabButtons.forEach(b=>b.classList.toggle('active', b===btn));
+      renderPage();
+    });
+  });
+
+  const TITLES = {
+    dashboard: ['Bosh sahifa', "Sinf ko'rsatkichlariga umumiy nazar"],
+    students: ['O\'quvchilar', 'Sinf ro\'yxati va o\'rtacha ko\'rsatkichlar'],
+    journal: ['Baholar jurnali', 'Fanlar bo\'yicha baholarni kiriting'],
+    attendance: ['Davomat', 'Kunlik davomatni belgilang'],
+    reports: ['Hisobotlar', 'Sinflar va o\'quvchilar tahlili']
+  };
+
+  function renderPage(){
+    document.querySelectorAll('.page').forEach(p=>{
+      p.classList.toggle('active', p.id===state.page);
+    });
+    // restart page-in animation
+    const active = document.getElementById(state.page);
+    active.style.animation = 'none';
+    void active.offsetWidth;
+    active.style.animation = '';
+
+    document.getElementById('pageTitle').textContent = TITLES[state.page][0];
+    document.getElementById('pageSub').textContent = TITLES[state.page][1];
+    const underline = document.querySelector('.topbar h2');
+    underline.style.setProperty('--noop','');
+
+    if(state.page==='dashboard') renderDashboard();
+    if(state.page==='students') renderStudents();
+    if(state.page==='journal') renderJournal();
+    if(state.page==='attendance') renderAttendance();
+    if(state.page==='reports') renderReports();
+  }
+
+  // ---- class pills ----
+  const classPillsEl = document.getElementById('classPills');
+  CLASSES.forEach(cls=>{
+    const b = document.createElement('button');
+    b.textContent = cls;
+    if(cls===state.cls) b.classList.add('active');
+    b.addEventListener('click', ()=>{
+      state.cls = cls;
+      classPillsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+      renderPage();
+    });
+    classPillsEl.appendChild(b);
+  });
+
+  // ---- animated counters ----
+  function animateCount(el, target, opts){
+    opts = opts || {};
+    const decimals = opts.decimal ? 1 : 0;
+    const suffix = opts.suffix || '';
+    const dur = 900;
+    const start = performance.now();
+    function tick(now){
+      const t = Math.min(1, (now-start)/dur);
+      const eased = 1 - Math.pow(1-t, 3);
+      const val = target*eased;
+      el.textContent = val.toFixed(decimals) + suffix;
+      if(t<1) requestAnimationFrame(tick);
+      else el.textContent = target.toFixed(decimals) + suffix;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---- DASHBOARD ----
+  function renderDashboard(){
+    const cls = DATA[state.cls];
+    const students = Object.keys(cls.students);
+    let allScores = [];
+    let attTotal=0, attGood=0;
+    const subjTotals = {}; SUBJECTS.forEach(s=>subjTotals[s]=[]);
+
+    students.forEach(name=>{
+      const st = cls.students[name];
+      SUBJECTS.forEach(sub=>{
+        allScores = allScores.concat(st.grades[sub]);
+        subjTotals[sub] = subjTotals[sub].concat(st.grades[sub]);
+      });
+      st.attendance.forEach(a=>{
+        attTotal++; if(a==='bor') attGood++;
+      });
+    });
+
+    animateCount(document.getElementById('statStudents'), students.length);
+    animateCount(document.getElementById('statAvg'), avg(allScores), {decimal:true});
+    animateCount(document.getElementById('statAttendance'), Math.round((attGood/attTotal)*100));
+    animateCount(document.getElementById('statLessons'), LESSONS_TODAY.length);
+
+    const barsEl = document.getElementById('subjectBars');
+    barsEl.innerHTML = '';
+    SUBJECTS.forEach(sub=>{
+      const a = avg(subjTotals[sub]);
+      const row = document.createElement('div');
+      row.className = 'bar-row';
+      row.innerHTML = `
+        <div class="bar-top"><span>${sub}</span><span style="font-family:'IBM Plex Mono',monospace;">${a.toFixed(1)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,var(--accent-green),var(--accent-gold));"></div></div>`;
+      barsEl.appendChild(row);
+      const fill = row.querySelector('.bar-fill');
+      requestAnimationFrame(()=> requestAnimationFrame(()=>{ fill.style.width = (a/5*100)+'%'; }));
+    });
+
+    const lessonEl = document.getElementById('lessonList');
+    lessonEl.innerHTML = LESSONS_TODAY.map(l=>`<li><span class="lesson-time">${l.time}</span><span>${l.title}</span></li>`).join('');
+  }
+
+  // ---- STUDENTS ----
+  function renderStudents(){
+    const cls = DATA[state.cls];
+    const body = document.getElementById('studentsBody');
+    body.innerHTML = '';
+    Object.keys(cls.students).forEach(name=>{
+      const st = cls.students[name];
+      let all = [];
+      SUBJECTS.forEach(s=> all = all.concat(st.grades[s]));
+      const a = avg(all);
+      const attRate = Math.round((st.attendance.filter(x=>x==='bor').length/st.attendance.length)*100);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><div class="stu-name"><span class="stu-initial">${initials(name)}</span>${name}</div></td>
+        <td><span class="avg-badge" style="${badgeStyle(a)}">${a.toFixed(1)}</span></td>
+        <td>${attRate}%</td>
+        <td>${a>=4 ? "A'lo" : a>=3 ? 'Yaxshi' : "Qo'shimcha e'tibor"}</td>`;
+      body.appendChild(tr);
+    });
+  }
+
+  // ---- JOURNAL ----
+  function renderJournal(){
+    const cls = DATA[state.cls];
+    const headRow = document.getElementById('journalHeadRow');
+    headRow.innerHTML = '<th>O\'quvchi</th>' + SUBJECTS.map(s=>`<th>${s}</th>`).join('');
+
+    const body = document.getElementById('journalBody');
+    body.innerHTML = '';
+    Object.keys(cls.students).forEach(name=>{
+      const st = cls.students[name];
+      const tr = document.createElement('tr');
+      let cellsHtml = `<td><div class="stu-name"><span class="stu-initial">${initials(name)}</span>${name}</div></td>`;
+      SUBJECTS.forEach(sub=>{
+        cellsHtml += `<td class="j-cell" data-student="${name}" data-subject="${sub}">
+          <div class="stamps"></div>
+          <button class="add-btn" type="button">+</button>
+          <div class="picker hidden">
+            <button data-score="5" type="button">5</button>
+            <button data-score="4" type="button">4</button>
+            <button data-score="3" type="button">3</button>
+            <button data-score="2" type="button">2</button>
+          </div>
+        </td>`;
+      });
+      tr.innerHTML = cellsHtml;
+      body.appendChild(tr);
+    });
+
+    // fill stamps
+    body.querySelectorAll('.j-cell').forEach(cell=>{
+      fillStamps(cell, false);
+    });
+
+    // wire interactions
+    body.querySelectorAll('.add-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const picker = btn.nextElementSibling;
+        picker.classList.toggle('hidden');
+      });
+    });
+    body.querySelectorAll('.picker button').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const cell = btn.closest('.j-cell');
+        const student = cell.dataset.student;
+        const subject = cell.dataset.subject;
+        const score = parseInt(btn.dataset.score, 10);
+        DATA[state.cls].students[student].grades[subject].push(score);
+        fillStamps(cell, true);
+        cell.querySelector('.picker').classList.add('hidden');
+      });
+    });
+  }
+
+  function fillStamps(cell, animateLast){
+    const student = cell.dataset.student;
+    const subject = cell.dataset.subject;
+    const scores = DATA[state.cls].students[student].grades[subject];
+    const wrap = cell.querySelector('.stamps');
+    wrap.innerHTML = '';
+    const shown = scores.slice(-5);
+    shown.forEach((s, i)=>{
+      const span = document.createElement('span');
+      span.className = 'stamp ' + gradeColorClass(s);
+      span.textContent = s;
+      if(animateLast && i===shown.length-1) span.classList.add('stamp-in');
+      wrap.appendChild(span);
+    });
+  }
+
+  // ---- ATTENDANCE ----
+  const STATUS_CYCLE = ['bor','kech','yoq'];
+  const STATUS_SYMBOL = {bor:'✓', kech:'●', yoq:'✕'};
+
+  function renderAttendance(){
+    const cls = DATA[state.cls];
+    const headRow = document.getElementById('attHeadRow');
+    headRow.innerHTML = '<th>O\'quvchi</th>' + SCHOOL_DAYS.map(d=>{
+      return `<th>${WEEKDAYS[d.getDay()]}<br><span style="font-weight:400;">${d.getDate()}</span></th>`;
+    }).join('');
+
+    const body = document.getElementById('attBody');
+    body.innerHTML = '';
+    Object.keys(cls.students).forEach(name=>{
+      const st = cls.students[name];
+      const tr = document.createElement('tr');
+      let html = `<td><div class="stu-name"><span class="stu-initial">${initials(name)}</span>${name}</div></td>`;
+      st.attendance.forEach((status, idx)=>{
+        html += `<td><button class="att-cell ${status}" data-student="${name}" data-day="${idx}">${STATUS_SYMBOL[status]}</button></td>`;
+      });
+      tr.innerHTML = html;
+      body.appendChild(tr);
+    });
+
+    body.querySelectorAll('.att-cell').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const student = btn.dataset.student;
+        const day = parseInt(btn.dataset.day, 10);
+        const cur = DATA[state.cls].students[student].attendance[day];
+        const next = STATUS_CYCLE[(STATUS_CYCLE.indexOf(cur)+1) % STATUS_CYCLE.length];
+        DATA[state.cls].students[student].attendance[day] = next;
+        btn.className = 'att-cell ' + next + ' pulse';
+        btn.textContent = STATUS_SYMBOL[next];
+        setTimeout(()=> btn.classList.remove('pulse'), 350);
+      });
+    });
+  }
+
+  // ---- REPORTS ----
+  function renderReports(){
+    const chartEl = document.getElementById('classChart');
+    chartEl.innerHTML = '';
+    const classAverages = CLASSES.map(cls=>{
+      let all = [];
+      Object.values(DATA[cls].students).forEach(st=>{
+        SUBJECTS.forEach(s=> all = all.concat(st.grades[s]));
+      });
+      return {cls, a: avg(all)};
+    });
+    classAverages.forEach(({cls,a})=>{
+      const col = document.createElement('div');
+      col.className = 'chart-col';
+      col.innerHTML = `
+        <div class="chart-bar" style="position:relative;">
+          <span class="chart-val">${a.toFixed(1)}</span>
+        </div>
+        <div class="chart-lbl">${cls}</div>`;
+      chartEl.appendChild(col);
+      const bar = col.querySelector('.chart-bar');
+      requestAnimationFrame(()=> requestAnimationFrame(()=>{ bar.style.height = (a/5*100)+'%'; }));
+    });
+
+    // top students across current class
+    const cls = DATA[state.cls];
+    const ranked = Object.keys(cls.students).map(name=>{
+      let all = [];
+      SUBJECTS.forEach(s=> all = all.concat(cls.students[name].grades[s]));
+      return {name, a: avg(all)};
+    }).sort((a,b)=> b.a-a.a).slice(0,5);
+
+    const topEl = document.getElementById('topList');
+    topEl.innerHTML = ranked.map((r,i)=>`
+      <li>
+        <span class="rank ${i===0?'r1':i===1?'r2':i===2?'r3':''}">${i+1}</span>
+        <span class="name">${r.name}</span>
+        <span class="score">${r.a.toFixed(1)}</span>
+      </li>`).join('');
+  }
+
+  // ---- today pill ----
+  function setToday(){
+    const months = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentyabr','oktyabr','noyabr','dekabr'];
+    const d = new Date();
+    document.getElementById('todayPill').textContent = `${d.getDate()}-${months[d.getMonth()]}, ${d.getFullYear()}`;
+  }
+
+  setToday();
+  renderPage();
+})();
+</script>
+</body>
+</html>
